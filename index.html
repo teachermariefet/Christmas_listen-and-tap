@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Christmas Listening Challenge!</title>
+    <!-- Load Google Font: Balsamiq Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==========================================================================
+           1. CSS VARIABLES & RESET
+           ========================================================================== */
+        :root {
+            --font-main: 'Balsamiq Sans', 'Comic Sans MS', cursive, sans-serif;
+            --color-red: #d92626;
+            --color-red-dark: #9e1616;
+            --color-green: #1e7e34;
+            --color-green-dark: #135422;
+            --color-gold: #f5b700;
+            --color-gold-dark: #c79100;
+            --color-cream: #fffdf5;
+            --color-text: #2c1e16;
+            --shadow-card: 0 12px 28px rgba(0, 0, 0, 0.28);
+            --shadow-btn: 0 8px 0 rgba(0, 0, 0, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            font-family: var(--font-main);
+            color: var(--color-text);
+            background-color: #143624;
+        }
+
+        /* ==========================================================================
+           2. SCREEN CONTAINERS & BACKGROUNDS
+           ========================================================================== */
+        .screen {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2vh 3vw;
+            transition: opacity 0.35s ease, transform 0.35s ease;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(1.02);
+            z-index: 0;
+        }
+
+        .screen.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+            z-index: 10;
+        }
+
+        /* Home Screen Background with Festive Fallback Gradient */
+        #home-screen {
+            background-image: 
+                linear-gradient(rgba(15, 45, 28, 0.35), rgba(15, 45, 28, 0.55)),
+                url('homescreen.png'),
+                radial-gradient(circle at 50% 30%, #2d7a4d 0%, #154228 65%, #0c2617 100%);
+        }
+
+        /* Game Screen Background with Festive Fallback Gradient */
+        #game-screen {
+            justify-content: space-between;
+            background-image: 
+                linear-gradient(rgba(12, 35, 54, 0.3), rgba(12, 35, 54, 0.45)),
+                url('gamescreen.png'),
+                radial-gradient(circle at 50% 20%, #2b6cb0 0%, #1a365d 65%, #0f2342 100%);
+        }
+
+        /* ==========================================================================
+           3. DECORATIVE SNOWFLAKES
+           ========================================================================== */
+        .snow-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 5;
+            overflow: hidden;
+        }
+
+        .snowflake {
+            position: absolute;
+            top: -5vh;
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 1.5rem;
+            animation: snowfall linear infinite;
+        }
+
+        @keyframes snowfall {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(110vh) rotate(360deg); }
+        }
+
+        /* ==========================================================================
+           4. BUTTONS & INTERACTIVE CONTROLS
+           ========================================================================== */
+        .btn {
+            font-family: var(--font-main);
+            font-weight: 700;
+            border: 4px solid #ffffff;
+            border-radius: 999px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6em;
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, background-color 0.15s ease;
+            box-shadow: 0 8px 0 rgba(0, 0, 0, 0.3), 0 12px 24px rgba(0, 0, 0, 0.25);
+            text-shadow: 1px 2px 0 rgba(0, 0, 0, 0.25);
+            touch-action: manipulation;
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(5px) scale(0.98);
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3), 0 5px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-start {
+            background: linear-gradient(180deg, #ff4242 0%, var(--color-red) 100%);
+            color: #ffffff;
+            font-size: clamp(1.8rem, 3.8vw, 3.2rem);
+            padding: clamp(1rem, 2.2vh, 1.6rem) clamp(2.5rem, 5vw, 4.5rem);
+        }
+
+        .btn-start:hover:not(:disabled) {
+            background: linear-gradient(180deg, #ff5959 0%, #e62e2e 100%);
+            transform: translateY(-2px);
+        }
+
+        .btn-replay {
+            background: linear-gradient(180deg, #ffd13b 0%, var(--color-gold) 100%);
+            color: #3d2600;
+            text-shadow: none;
+            font-size: clamp(1.3rem, 2.4vw, 2.1rem);
+            padding: clamp(0.75rem, 1.6vh, 1.2rem) clamp(1.8rem, 3.5vw, 3rem);
+            border-color: #fff8db;
+        }
+
+        .btn-replay:hover:not(:disabled) {
+            background: linear-gradient(180deg, #ffdb66 0%, #ffbf00 100%);
+            transform: translateY(-2px);
+        }
+
+        .btn-replay.playing {
+            animation: pulseAudio 0.8s infinite alternate;
+        }
+
+        @keyframes pulseAudio {
+            from { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 183, 0, 0.7); }
+            to { transform: scale(1.06); box-shadow: 0 0 0 18px rgba(245, 183, 0, 0); }
+        }
+
+        .btn-green {
+            background: linear-gradient(180deg, #2fb34d 0%, var(--color-green) 100%);
+            color: #ffffff;
+            font-size: clamp(1.4rem, 2.6vw, 2.2rem);
+            padding: clamp(0.9rem, 1.8vh, 1.3rem) clamp(2rem, 4vw, 3.2rem);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(180deg, #4a90e2 0%, #2563eb 100%);
+            color: #ffffff;
+            font-size: clamp(1.4rem, 2.6vw, 2.2rem);
+            padding: clamp(0.9rem, 1.8vh, 1.3rem) clamp(2rem, 4vw, 3.2rem);
+        }
+
+        /* Fullscreen Toggle Button */
+        .btn-fullscreen {
+            position: fixed;
+            top: 2vh;
+            right: 2vw;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.92);
+            color: var(--color-text);
+            border: 3px solid var(--color-gold);
+            border-radius: 18px;
+            padding: 0.7rem 1.1rem;
+            font-family: var(--font-main);
+            font-size: clamp(1rem, 1.6vw, 1.35rem);
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+            touch-action: manipulation;
+        }
+
+        .btn-fullscreen:hover {
+            background: #ffffff;
+            transform: scale(1.05);
+        }
+
+        .btn-fullscreen:active {
+            transform: scale(0.96);
+        }
+
+        /* ==========================================================================
+           5. HOME SCREEN LAYOUT
+           ========================================================================== */
+        .home-card {
+            background: rgba(255, 253, 245, 0.95);
+            border: 8px solid var(--color-gold);
+            border-radius: 36px;
+            padding: clamp(2rem, 4.5vh, 3.5rem) clamp(2rem, 5vw, 4.5rem);
+            max-width: 90vw;
+            width: min(920px, 90vw);
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: clamp(1.2rem, 2.8vh, 2.2rem);
+            position: relative;
+        }
+
+        .home-badge {
+            background: var(--color-green);
+            color: #ffffff;
+            padding: 0.4rem 1.4rem;
+            border-radius: 999px;
+            font-size: clamp(1rem, 1.8vw, 1.4rem);
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .game-title {
+            font-size: clamp(2.4rem, 5.2vw, 4.4rem);
+            font-weight: 700;
+            color: var(--color-red);
+            line-height: 1.1;
+            text-shadow: 3px 3px 0 #ffe082;
+        }
+
+        .game-subtitle {
+            font-size: clamp(1.3rem, 2.5vw, 2.1rem);
+            color: #3b2d22;
+            font-weight: 700;
+            line-height: 1.3;
+            max-width: 95%;
+        }
+
+        /* ==========================================================================
+           6. GAME SCREEN HUD & ARENA
+           ========================================================================== */
+        .hud-bar {
+            width: 100%;
+            max-width: 1400px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5vw;
+            padding-right: 11vw; /* Leave room for top-right fullscreen button */
+            z-index: 20;
+        }
+
+        .hud-box {
+            background: rgba(255, 253, 245, 0.96);
+            border: 5px solid var(--color-gold);
+            border-radius: 24px;
+            padding: 0.7vh 2vw;
+            display: flex;
+            align-items: center;
+            gap: 0.8vw;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+            min-width: clamp(160px, 18vw, 280px);
+            justify-content: center;
+        }
+
+        .hud-label {
+            font-size: clamp(1.2rem, 2vw, 1.8rem);
+            font-weight: 700;
+            color: #5c4636;
+        }
+
+        .hud-value {
+            font-size: clamp(1.8rem, 3.2vw, 2.8rem);
+            font-weight: 700;
+            color: var(--color-red);
+            line-height: 1;
+        }
+
+        .hud-box.timer-box {
+            border-color: #38bdf8;
+        }
+
+        .hud-box.timer-box .hud-value {
+            color: #0284c7;
+        }
+
+        .hud-box.timer-box.urgent {
+            border-color: #ef4444;
+            background: #fef2f2;
+            animation: urgentPulse 0.6s infinite alternate;
+        }
+
+        .hud-box.timer-box.urgent .hud-value {
+            color: #dc2626;
+        }
+
+        @keyframes urgentPulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.06); }
+        }
+
+        /* Two Picture Cards Container */
+        .cards-arena {
+            width: 100%;
+            max-width: 1440px;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(2rem, 5vw, 5rem);
+            padding: 1.5vh 1vw;
+            z-index: 15;
+        }
+
+        .choice-card {
+            flex: 1;
+            max-width: 44vw;
+            height: min(56vh, 520px);
+            background: var(--color-cream);
+            border: 10px solid #ffffff;
+            border-radius: 36px;
+            padding: clamp(1.2rem, 2.5vh, 2.2rem);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--shadow-card);
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+            position: relative;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        .choice-card:hover:not(.disabled) {
+            transform: translateY(-6px) scale(1.015);
+            border-color: var(--color-gold);
+            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.35);
+        }
+
+        .choice-card:active:not(.disabled) {
+            transform: scale(0.97);
+        }
+
+        .choice-card.disabled {
+            cursor: default;
+        }
+
+        .choice-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            pointer-events: none;
+            transition: transform 0.25s ease;
+        }
+
+        /* Fallback Visual if External Image is Missing */
+        .fallback-graphic {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(7rem, 16vw, 13rem);
+            pointer-events: none;
+        }
+
+        /* Correct Selection Feedback */
+        .choice-card.correct-hit {
+            border-color: #22c55e;
+            background-color: #dcfce7;
+            box-shadow: 0 0 0 12px rgba(34, 197, 94, 0.45), 0 16px 35px rgba(0, 0, 0, 0.3);
+            animation: celebrateCard 0.55s ease;
+        }
+
+        .choice-card.correct-hit::after {
+            content: '★';
+            position: absolute;
+            top: 16px;
+            right: 22px;
+            font-size: clamp(2.5rem, 4vw, 3.8rem);
+            color: #16a34a;
+            animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Incorrect Selection Feedback */
+        .choice-card.wrong-hit {
+            border-color: #ef4444;
+            background-color: #fee2e2;
+            box-shadow: 0 0 0 10px rgba(239, 68, 68, 0.4), 0 12px 25px rgba(0, 0, 0, 0.25);
+            animation: shakeCard 0.45s ease;
+        }
+
+        .choice-card.wrong-hit::after {
+            content: '✕';
+            position: absolute;
+            top: 16px;
+            right: 24px;
+            font-size: clamp(2.2rem, 3.6vw, 3.4rem);
+            font-weight: 700;
+            color: #dc2626;
+        }
+
+        @keyframes celebrateCard {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.06); }
+            70% { transform: scale(0.99); }
+            100% { transform: scale(1.03); }
+        }
+
+        @keyframes shakeCard {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-16px); }
+            40% { transform: translateX(16px); }
+            60% { transform: translateX(-12px); }
+            80% { transform: translateX(12px); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Bottom Control Strip */
+        .bottom-controls {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-bottom: 1vh;
+            z-index: 20;
+        }
+
+        /* ==========================================================================
+           7. GAME OVER MODAL OVERLAY
+           ========================================================================== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 25, 18, 0.82);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            padding: 2vh 3vw;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .gameover-card {
+            background: var(--color-cream);
+            border: 10px solid var(--color-gold);
+            border-radius: 38px;
+            padding: clamp(2rem, 4.5vh, 3.5rem) clamp(2.5rem, 5vw, 4.5rem);
+            width: min(820px, 92vw);
+            text-align: center;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: clamp(1.2rem, 2.5vh, 2rem);
+            animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .times-up-title {
+            font-size: clamp(2.6rem, 5.5vw, 4.6rem);
+            font-weight: 700;
+            color: var(--color-red);
+            text-shadow: 3px 3px 0 #fde047;
+            line-height: 1.05;
+        }
+
+        .final-score-box {
+            background: #fef9c3;
+            border: 5px dashed var(--color-gold-dark);
+            border-radius: 26px;
+            padding: 1.2rem 3rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .final-score-label {
+            font-size: clamp(1.3rem, 2.2vw, 1.8rem);
+            font-weight: 700;
+            color: #713f12;
+        }
+
+        .final-score-number {
+            font-size: clamp(3.2rem, 6.5vw, 5.5rem);
+            font-weight: 700;
+            color: var(--color-green);
+            line-height: 1;
+        }
+
+        .gameover-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(1rem, 2.5vw, 2rem);
+            margin-top: 0.5rem;
+        }
+
+        /* ==========================================================================
+           8. RESPONSIVE PORTRAIT / SMALL SCREEN ADJUSTMENTS
+           ========================================================================== */
+        @media (max-width: 768px) {
+            .hud-bar {
+                padding-right: 0;
+                padding-top: 5vh;
+            }
+            .cards-arena {
+                gap: 1rem;
+            }
+            .choice-card {
+                height: 42vh;
+                border-width: 6px;
+                border-radius: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Decorative Falling Snow -->
+    <div class="snow-container" id="snow-container" aria-hidden="true"></div>
+
+    <!-- Global Fullscreen / Maximize Button -->
+    <button id="fullscreen-btn" class="btn-fullscreen" type="button" aria-label="Toggle Fullscreen">
+        <span id="fullscreen-icon">⛶</span>
+        <span id="fullscreen-text">Fullscreen</span>
+    </button>
+
+    <!-- ======================================================================
+         SCREEN 1: HOME SCREEN
+         ====================================================================== -->
+    <main id="home-screen" class="screen active">
+        <div class="home-card">
+            <div class="home-badge">🎄 Christmas Vocabulary Game 🎅</div>
+            <h1 class="game-title">Christmas Listening Challenge!</h1>
+            <p class="game-subtitle">Listen carefully and choose the correct picture!</p>
+            <button id="start-btn" class="btn btn-start" type="button">
+                <span>▶</span>
+                <span>START GAME</span>
+            </button>
+        </div>
+    </main>
+
+    <!-- ======================================================================
+         SCREEN 2: GAMEPLAY SCREEN
+         ====================================================================== -->
+    <section id="game-screen" class="screen hidden" aria-hidden="true">
+        <!-- Heads-Up Display (HUD) -->
+        <header class="hud-bar">
+            <div class="hud-box score-box">
+                <span class="hud-label">⭐ SCORE:</span>
+                <span id="score-display" class="hud-value">0</span>
+            </div>
+
+            <div id="timer-box" class="hud-box timer-box">
+                <span class="hud-label">⏱️ TIME:</span>
+                <span id="timer-display" class="hud-value">60</span>
+            </div>
+        </header>
+
+        <!-- Two Large Side-by-Side Picture Boxes (No Text Labels Below Images) -->
+        <div class="cards-arena" id="cards-arena">
+            <div id="choice-left" class="choice-card" role="button" tabindex="0" aria-label="Picture Option 1"></div>
+            <div id="choice-right" class="choice-card" role="button" tabindex="0" aria-label="Picture Option 2"></div>
+        </div>
+
+        <!-- Replay Audio Button -->
+        <footer class="bottom-controls">
+            <button id="replay-btn" class="btn btn-replay" type="button">
+                <span>🔊</span>
+                <span>Listen Again</span>
+            </button>
+        </footer>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 3: GAME OVER OVERLAY
+         ====================================================================== -->
+    <div id="gameover-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="times-up-heading">
+        <div class="gameover-card">
+            <h2 id="times-up-heading" class="times-up-title">🎉 TIME'S UP! 🎉</h2>
+            <div class="final-score-box">
+                <span class="final-score-label">FINAL SCORE</span>
+                <span id="final-score-display" class="final-score-number">0</span>
+            </div>
+            <div class="gameover-buttons">
+                <button id="play-again-btn" class="btn btn-green" type="button">
+                    <span>🔄</span>
+                    <span>PLAY AGAIN</span>
+                </button>
+                <button id="home-btn" class="btn btn-secondary" type="button">
+                    <span>🏠</span>
+                    <span>HOME</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ==========================================================================
+         * CONFIGURATION SECTION (EASY TO CUSTOMIZE FOR FUTURE LESSONS)
+         * ==========================================================================
+         * Teachers can easily change the vocabulary words, image filenames, audio
+         * filenames, and game duration below without touching the core game logic.
+         */
+        const GAME_CONFIG = {
+            gameDurationSeconds: 60,        // Total countdown duration in seconds
+            bgmVolume: 0.1,                 // Background music volume (10% = 0.1)
+            sfxVolume: 0.85,                // Sound effects volume (85%)
+            voiceVolume: 1.0,               // Vocabulary pronunciation volume (100%)
+            nextQuestionDelayMs: 950,       // Delay after correct answer before next question
+            wrongFeedbackDelayMs: 650,      // Delay for incorrect shake/highlight reset
+            bgmFile: 'background-music.mp3',
+            correctSfxFile: 'correct.mp3',
+            incorrectSfxFile: 'incorrect.mp3'
+        };
+
+        /**
+         * VOCABULARY LIST
+         * - id: Unique identifier
+         * - word: Spoken word (used for SpeechSynthesis fallback if MP3 is missing)
+         * - audio: External MP3 filename in the same folder
+         * - image: External image filename in the same folder (primary)
+         * - fallbackImages: Alternative extensions checked automatically if primary is missing
+         * - fallbackEmoji: Large festive icon displayed if image file is not found
+         */
+        const VOCABULARY_ITEMS = [
+            {
+                id: 'santa',
+                word: 'Santa',
+                audio: 'Santa.mp3',
+                image: 'Santa.png',
+                fallbackImages: ['santa.png', 'Santa.jpg', 'santa.jpg'],
+                fallbackEmoji: '🎅'
+            },
+            {
+                id: 'elf',
+                word: 'Elf',
+                audio: 'elf.mp3',
+                image: 'elf.png',
+                fallbackImages: ['Elf.png', 'elf.jpg', 'Elf.jpg'],
+                fallbackEmoji: '🧝'
+            },
+            {
+                id: 'reindeer',
+                word: 'Reindeer',
+                audio: 'reindeer.mp3',
+                image: 'reindeer.png',
+                fallbackImages: ['Reindeer.png', 'reindeer.jpg', 'Reindeer.jpg'],
+                fallbackEmoji: '🦌'
+            },
+            {
+                id: 'snowman',
+                word: 'Snowman',
+                audio: 'snowman.mp3',
+                image: 'snowman.png',
+                fallbackImages: ['Snowman.png', 'snowman.jpg', 'Snowman.jpg'],
+                fallbackEmoji: '⛄'
+            },
+            {
+                id: 'gift',
+                word: 'Gift',
+                audio: 'gift.mp3',
+                image: 'gift.png',
+                fallbackImages: ['Gift.png', 'gift.jpg', 'Gift.jpg'],
+                fallbackEmoji: '🎁'
+            },
+            {
+                id: 'christmas_tree',
+                word: 'Christmas tree',
+                audio: 'Christmas tree.mp3',
+                image: 'Christmas tree.png',
+                fallbackImages: ['christmas tree.png', 'christmas_tree.png', 'Christmas_tree.png', 'Christmas tree.jpg'],
+                fallbackEmoji: '🎄'
+            }
+        ];
+
+        /**
+         * ==========================================================================
+         * AUDIO MANAGER (HANDLES MP3 PLAYBACK + GRACEFUL FALLBACK SYNTHESIS)
+         * ==========================================================================
+         */
+        class AudioController {
+            constructor() {
+                this.bgm = new Audio(GAME_CONFIG.bgmFile);
+                this.bgm.loop = true;
+                this.bgm.volume = GAME_CONFIG.bgmVolume;
+                this.bgmAvailable = true;
+
+                this.bgm.addEventListener('error', () => {
+                    this.bgmAvailable = false;
+                });
+
+                this.currentVocabAudio = null;
+                this.currentSfxAudio = null;
+                this.audioCtx = null;
+            }
+
+            // Initialize Web Audio Context on first user gesture
+            unlock() {
+                if (!this.audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) {
+                        this.audioCtx = new AudioContext();
+                    }
+                }
+                if (this.audioCtx && this.audioCtx.state === 'suspended') {
+                    this.audioCtx.resume().catch(() => {});
+                }
+            }
+
+            startBgm() {
+                if (!this.bgmAvailable) return;
+                try {
+                    this.bgm.currentTime = 0;
+                    this.bgm.volume = GAME_CONFIG.bgmVolume;
+                    const playPromise = this.bgm.play();
+                    if (playPromise !== undefined) {
+                        playPromise.catch(() => {
+                            // Autoplay blocked or file missing; ignore gracefully
+                        });
+                    }
+                } catch (err) {
+                    // Fail silently
+                }
+            }
+
+            stopBgm() {
+                try {
+                    this.bgm.pause();
+                    this.bgm.currentTime = 0;
+                } catch (err) {
+                    // Fail silently
+                }
+            }
+
+            stopAllForegroundAudio() {
+                if (this.currentVocabAudio) {
+                    try {
+                        this.currentVocabAudio.pause();
+                        this.currentVocabAudio.currentTime = 0;
+                    } catch (e) {}
+                    this.currentVocabAudio = null;
+                }
+                if (this.currentSfxAudio) {
+                    try {
+                        this.currentSfxAudio.pause();
+                        this.currentSfxAudio.currentTime = 0;
+                    } catch (e) {}
+                    this.currentSfxAudio = null;
+                }
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                }
+            }
+
+            playVocabulary(vocabItem, onStart, onEnd) {
+                // Prevent overlapping audio
+                this.stopAllForegroundAudio();
+
+                if (onStart) onStart();
+
+                const audio = new Audio(vocabItem.audio);
+                audio.volume = GAME_CONFIG.voiceVolume;
+                this.currentVocabAudio = audio;
+
+                let handled = false;
+                const finish = () => {
+                    if (!handled) {
+                        handled = true;
+                        if (onEnd) onEnd();
+                    }
+                };
+
+                audio.addEventListener('ended', finish);
+                audio.addEventListener('error', () => {
+                    // Fallback to browser Text-to-Speech if external MP3 is unavailable
+                    this.speakFallback(vocabItem.word, finish);
+                });
+
+                const playPromise = audio.play();
+                if (playPromise !== undefined) {
+                    playPromise.catch(() => {
+                        this.speakFallback(vocabItem.word, finish);
+                    });
+                }
+            }
+
+            speakFallback(text, onEnd) {
+                if ('speechSynthesis' in window) {
+                    try {
+                        window.speechSynthesis.cancel();
+                        const utterance = new SpeechSynthesisUtterance(text);
+                        utterance.lang = 'en-US';
+                        utterance.rate = 0.9;
+                        utterance.onend = () => { if (onEnd) onEnd(); };
+                        utterance.onerror = () => { if (onEnd) onEnd(); };
+                        window.speechSynthesis.speak(utterance);
+                        return;
+                    } catch (e) {}
+                }
+                if (onEnd) setTimeout(onEnd, 600);
+            }
+
+            playCorrectSfx(onComplete) {
+                this.stopAllForegroundAudio();
+                this.playSfxFile(GAME_CONFIG.correctSfxFile, () => this.playSynthChime(), onComplete);
+            }
+
+            playIncorrectSfx(onComplete) {
+                this.stopAllForegroundAudio();
+                this.playSfxFile(GAME_CONFIG.incorrectSfxFile, () => this.playSynthBuzz(), onComplete);
+            }
+
+            playSfxFile(filename, fallbackFn, onComplete) {
+                const sfx = new Audio(filename);
+                sfx.volume = GAME_CONFIG.sfxVolume;
+                this.currentSfxAudio = sfx;
+
+                let completed = false;
+                const done = () => {
+                    if (!completed) {
+                        completed = true;
+                        if (onComplete) onComplete();
+                    }
+                };
+
+                sfx.addEventListener('ended', done);
+                sfx.addEventListener('error', () => {
+                    fallbackFn();
+                    setTimeout(done, 450);
+                });
+
+                const promise = sfx.play();
+                if (promise !== undefined) {
+                    promise.catch(() => {
+                        fallbackFn();
+                        setTimeout(done, 450);
+                    });
+                }
+            }
+
+            // Pleasant Web Audio chime if correct.mp3 is missing
+            playSynthChime() {
+                if (!this.audioCtx) return;
+                try {
+                    const now = this.audioCtx.currentTime;
+                    const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                    notes.forEach((freq, idx) => {
+                        const osc = this.audioCtx.createOscillator();
+                        const gain = this.audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+                        gain.gain.setValueAtTime(0.25, now + idx * 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.35);
+                        osc.connect(gain);
+                        gain.connect(this.audioCtx.destination);
+                        osc.start(now + idx * 0.08);
+                        osc.stop(now + idx * 0.08 + 0.36);
+                    });
+                } catch (e) {}
+            }
+
+            // Gentle Web Audio buzz if incorrect.mp3 is missing
+            playSynthBuzz() {
+                if (!this.audioCtx) return;
+                try {
+                    const now = this.audioCtx.currentTime;
+                    const osc = this.audioCtx.createOscillator();
+                    const gain = this.audioCtx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(165, now);
+                    osc.frequency.linearRampToValueAtTime(125, now + 0.32);
+                    gain.gain.setValueAtTime(0.22, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    osc.connect(gain);
+                    gain.connect(this.audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.36);
+                } catch (e) {}
+            }
+        }
+
+        /**
+         * ==========================================================================
+         * QUESTION RANDOMIZER (FAIR DISTRIBUTION & NO BACK-TO-BACK REPETITION)
+         * ==========================================================================
+         */
+        class QuestionManager {
+            constructor(items) {
+                this.items = items;
+                this.reset();
+            }
+
+            reset() {
+                this.bag = [];
+                this.lastTargetId = null;
+                this.lastPairSignature = null;
+            }
+
+            // Refill shuffled bag so every word appears fairly
+            refillBag() {
+                const copy = [...this.items];
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                // Ensure the first item of the new bag is not the same as the last target
+                if (this.lastTargetId && copy.length > 1 && copy[0].id === this.lastTargetId) {
+                    const swapIdx = 1 + Math.floor(Math.random() * (copy.length - 1));
+                    [copy[0], copy[swapIdx]] = [copy[swapIdx], copy[0]];
+                }
+                this.bag = copy;
+            }
+
+            nextQuestion() {
+                if (this.bag.length === 0) {
+                    this.refillBag();
+                }
+
+                // Pick next target word (avoiding consecutive repeat)
+                let targetIndex = this.bag.findIndex(item => item.id !== this.lastTargetId);
+                if (targetIndex === -1) targetIndex = 0;
+                const target = this.bag.splice(targetIndex, 1)[0];
+
+                // Pick a distractor (different from target, and avoiding repeating the exact same pair)
+                const possibleDistractors = this.items.filter(item => item.id !== target.id);
+                let validDistractors = possibleDistractors.filter(distractor => {
+                    const pairSig = [target.id, distractor.id].sort().join('|');
+                    return pairSig !== this.lastPairSignature;
+                });
+
+                if (validDistractors.length === 0) {
+                    validDistractors = possibleDistractors;
+                }
+
+                const distractor = validDistractors[Math.floor(Math.random() * validDistractors.length)];
+
+                // Save history for next round
+                this.lastTargetId = target.id;
+                this.lastPairSignature = [target.id, distractor.id].sort().join('|');
+
+                // Randomize left and right placement
+                const targetOnLeft = Math.random() < 0.5;
+                return {
+                    target,
+                    leftItem: targetOnLeft ? target : distractor,
+                    rightItem: targetOnLeft ? distractor : target
+                };
+            }
+        }
+
+        /**
+         * ==========================================================================
+         * MAIN GAME CONTROLLER
+         * ==========================================================================
+         */
+        class ChristmasListeningGame {
+            constructor() {
+                // Core modules
+                this.audio = new AudioController();
+                this.questions = new QuestionManager(VOCABULARY_ITEMS);
+
+                // Game state
+                this.score = 0;
+                this.timeRemaining = GAME_CONFIG.gameDurationSeconds;
+                this.timerInterval = null;
+                this.currentRound = null;
+                this.isGameActive = false;
+                this.isInputLocked = false;
+                this.pendingTimeout = null;
+
+                // DOM Elements
+                this.homeScreen = document.getElementById('home-screen');
+                this.gameScreen = document.getElementById('game-screen');
+                this.gameoverModal = document.getElementById('gameover-modal');
+
+                this.scoreDisplay = document.getElementById('score-display');
+                this.timerDisplay = document.getElementById('timer-display');
+                this.timerBox = document.getElementById('timer-box');
+                this.finalScoreDisplay = document.getElementById('final-score-display');
+
+                this.leftCard = document.getElementById('choice-left');
+                this.rightCard = document.getElementById('choice-right');
+
+                this.startBtn = document.getElementById('start-btn');
+                this.replayBtn = document.getElementById('replay-btn');
+                this.playAgainBtn = document.getElementById('play-again-btn');
+                this.homeBtn = document.getElementById('home-btn');
+                this.fullscreenBtn = document.getElementById('fullscreen-btn');
+                this.fullscreenText = document.getElementById('fullscreen-text');
+
+                this.initSnowflakes();
+                this.bindEvents();
+            }
+
+            // Create decorative falling snowflakes
+            initSnowflakes() {
+                const container = document.getElementById('snow-container');
+                const flakes = ['❄', '❅', '❆'];
+                for (let i = 0; i < 22; i++) {
+                    const el = document.createElement('div');
+                    el.className = 'snowflake';
+                    el.textContent = flakes[i % flakes.length];
+                    el.style.left = `${Math.random() * 100}vw`;
+                    el.style.fontSize = `${0.9 + Math.random() * 1.4}rem`;
+                    el.style.animationDuration = `${7 + Math.random() * 10}s`;
+                    el.style.animationDelay = `${-Math.random() * 12}s`;
+                    container.appendChild(el);
+                }
+            }
+
+            bindEvents() {
+                // Start Game Button
+                this.startBtn.addEventListener('click', () => {
+                    this.audio.unlock();
+                    this.startNewGame();
+                });
+
+                // Replay Audio Button
+                this.replayBtn.addEventListener('click', () => {
+                    if (!this.isGameActive || this.isInputLocked || !this.currentRound) return;
+                    this.playCurrentWordAudio();
+                });
+
+                // Left & Right Picture Card Selections (Touch & Mouse)
+                this.leftCard.addEventListener('click', () => this.handleChoice('left'));
+                this.rightCard.addEventListener('click', () => this.handleChoice('right'));
+
+                // Keyboard Accessibility Support
+                this.leftCard.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        this.handleChoice('left');
+                    }
+                });
+                this.rightCard.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        this.handleChoice('right');
+                    }
+                });
+
+                // Game Over Buttons
+                this.playAgainBtn.addEventListener('click', () => {
+                    this.audio.unlock();
+                    this.startNewGame();
+                });
+
+                this.homeBtn.addEventListener('click', () => {
+                    this.goToHomeScreen();
+                });
+
+                // Fullscreen API Button
+                this.fullscreenBtn.addEventListener('click', () => this.toggleFullscreen());
+                document.addEventListener('fullscreenchange', () => this.updateFullscreenLabel());
+            }
+
+            toggleFullscreen() {
+                try {
+                    if (!document.fullscreenElement) {
+                        document.documentElement.requestFullscreen().catch(() => {});
+                    } else {
+                        document.exitFullscreen().catch(() => {});
+                    }
+                } catch (err) {
+                    // Fail silently if blocked by iframe/browser policy
+                }
+            }
+
+            updateFullscreenLabel() {
+                if (document.fullscreenElement) {
+                    this.fullscreenText.textContent = 'Exit Fullscreen';
+                } else {
+                    this.fullscreenText.textContent = 'Fullscreen';
+                }
+            }
+
+            switchScreen(screenName) {
+                if (screenName === 'home') {
+                    this.homeScreen.classList.remove('hidden');
+                    this.homeScreen.classList.add('active');
+                    this.homeScreen.setAttribute('aria-hidden', 'false');
+
+                    this.gameScreen.classList.remove('active');
+                    this.gameScreen.classList.add('hidden');
+                    this.gameScreen.setAttribute('aria-hidden', 'true');
+                } else if (screenName === 'game') {
+                    this.homeScreen.classList.remove('active');
+                    this.homeScreen.classList.add('hidden');
+                    this.homeScreen.setAttribute('aria-hidden', 'true');
+
+                    this.gameScreen.classList.remove('hidden');
+                    this.gameScreen.classList.add('active');
+                    this.gameScreen.setAttribute('aria-hidden', 'false');
+                }
+            }
+
+            clearTimersAndPendingActions() {
+                if (this.timerInterval) {
+                    clearInterval(this.timerInterval);
+                    this.timerInterval = null;
+                }
+                if (this.pendingTimeout) {
+                    clearTimeout(this.pendingTimeout);
+                    this.pendingTimeout = null;
+                }
+            }
+
+            goToHomeScreen() {
+                this.isGameActive = false;
+                this.isInputLocked = true;
+                this.clearTimersAndPendingActions();
+                this.audio.stopAllForegroundAudio();
+                this.audio.stopBgm();
+                this.gameoverModal.classList.add('hidden');
+                this.switchScreen('home');
+            }
+
+            startNewGame() {
+                // Reset state completely
+                this.clearTimersAndPendingActions();
+                this.audio.stopAllForegroundAudio();
+
+                this.score = 0;
+                this.timeRemaining = GAME_CONFIG.gameDurationSeconds;
+                this.isGameActive = true;
+                this.isInputLocked = false;
+                this.questions.reset();
+
+                // Reset UI
+                this.updateScoreUI();
+                this.updateTimerUI();
+                this.timerBox.classList.remove('urgent');
+                this.gameoverModal.classList.add('hidden');
+                this.switchScreen('game');
+
+                // Start background music & countdown
+                this.audio.startBgm();
+                this.startCountdown();
+
+                // Load first question
+                this.loadNextQuestion();
+            }
+
+            startCountdown() {
+                this.timerInterval = setInterval(() => {
+                    if (!this.isGameActive) {
+                        clearInterval(this.timerInterval);
+                        return;
+                    }
+
+                    this.timeRemaining -= 1;
+                    if (this.timeRemaining < 0) this.timeRemaining = 0;
+                    this.updateTimerUI();
+
+                    if (this.timeRemaining <= 10 && this.timeRemaining > 0) {
+                        this.timerBox.classList.add('urgent');
+                    }
+
+                    if (this.timeRemaining <= 0) {
+                        this.endGame();
+                    }
+                }, 1000);
+            }
+
+            updateScoreUI() {
+                this.scoreDisplay.textContent = this.score;
+            }
+
+            updateTimerUI() {
+                this.timerDisplay.textContent = this.timeRemaining;
+            }
+
+            loadNextQuestion() {
+                if (!this.isGameActive) return;
+
+                this.isInputLocked = false;
+                this.currentRound = this.questions.nextQuestion();
+
+                // Render Left and Right Picture Cards
+                this.renderCard(this.leftCard, this.currentRound.leftItem);
+                this.renderCard(this.rightCard, this.currentRound.rightItem);
+
+                // Play the target vocabulary audio automatically once
+                this.playCurrentWordAudio();
+            }
+
+            renderCard(cardElement, vocabItem) {
+                // Reset visual classes
+                cardElement.className = 'choice-card';
+                cardElement.innerHTML = '';
+
+                const img = document.createElement('img');
+                img.alt = ''; // No vocabulary text revealed
+                img.draggable = false;
+
+                // Try primary image and fallback extensions before using emoji fallback
+                const candidates = [vocabItem.image, ...(vocabItem.fallbackImages || [])];
+                let attemptIndex = 0;
+
+                const tryLoadImage = () => {
+                    if (attemptIndex < candidates.length) {
+                        img.src = candidates[attemptIndex];
+                        attemptIndex++;
+                    } else {
+                        // Graceful fallback graphic if external image file is missing
+                        cardElement.innerHTML = `<div class="fallback-graphic" aria-hidden="true">${vocabItem.fallbackEmoji}</div>`;
+                    }
+                };
+
+                img.onerror = tryLoadImage;
+                tryLoadImage();
+
+                cardElement.appendChild(img);
+            }
+
+            playCurrentWordAudio() {
+                if (!this.isGameActive || !this.currentRound) return;
+
+                this.audio.playVocabulary(
+                    this.currentRound.target,
+                    () => {
+                        this.replayBtn.classList.add('playing');
+                    },
+                    () => {
+                        this.replayBtn.classList.remove('playing');
+                    }
+                );
+            }
+
+            handleChoice(side) {
+                // Ignore taps if game ended or an answer animation/audio is currently processing
+                if (!this.isGameActive || this.isInputLocked || !this.currentRound) return;
+
+                const selectedItem = side === 'left' ? this.currentRound.leftItem : this.currentRound.rightItem;
+                const selectedCard = side === 'left' ? this.leftCard : this.rightCard;
+
+                // Lock input immediately to prevent rapid multi-taps or double scoring
+                this.isInputLocked = true;
+                this.setCardsDisabled(true);
+                this.replayBtn.classList.remove('playing');
+
+                if (selectedItem.id === this.currentRound.target.id) {
+                    // CORRECT ANSWER
+                    this.score += 1;
+                    this.updateScoreUI();
+                    selectedCard.classList.add('correct-hit');
+
+                    this.audio.playCorrectSfx();
+
+                    this.pendingTimeout = setTimeout(() => {
+                        if (!this.isGameActive) return;
+                        this.loadNextQuestion();
+                    }, GAME_CONFIG.nextQuestionDelayMs);
+
+                } else {
+                    // INCORRECT ANSWER (Do not award points; do not reveal answer; allow retry)
+                    selectedCard.classList.add('wrong-hit');
+
+                    this.audio.playIncorrectSfx();
+
+                    this.pendingTimeout = setTimeout(() => {
+                        if (!this.isGameActive) return;
+                        selectedCard.classList.remove('wrong-hit');
+                        this.setCardsDisabled(false);
+                        this.isInputLocked = false;
+                    }, GAME_CONFIG.wrongFeedbackDelayMs);
+                }
+            }
+
+            setCardsDisabled(disabled) {
+                if (disabled) {
+                    this.leftCard.classList.add('disabled');
+                    this.rightCard.classList.add('disabled');
+                } else {
+                    this.leftCard.classList.remove('disabled');
+                    this.rightCard.classList.remove('disabled');
+                }
+            }
+
+            endGame() {
+                this.isGameActive = false;
+                this.isInputLocked = true;
+                this.clearTimersAndPendingActions();
+                this.setCardsDisabled(true);
+                this.replayBtn.classList.remove('playing');
+
+                // Stop audio and background music
+                this.audio.stopAllForegroundAudio();
+                this.audio.stopBgm();
+
+                // Update and display Game Over modal
+                this.finalScoreDisplay.textContent = this.score;
+                this.gameoverModal.classList.remove('hidden');
+            }
+        }
+
+        // Initialize game once window is fully loaded
+        window.addEventListener('load', () => {
+            window.christmasGame = new ChristmasListeningGame();
+        });
+    </script>
+</body>
+</html>
